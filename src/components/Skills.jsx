@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import useReveal from '../hooks/useReveal'
 
 const skills = [
   {
@@ -55,24 +56,27 @@ const categories = ['All', 'Frontend', 'Backend', 'Database', 'Tools']
 
 export default function Skills() {
   const [active, setActive] = useState('All')
+  const [headRef, headVisible] = useReveal()
+  const [gridRef, gridVisible] = useReveal()
+
   const filtered = active === 'All' ? skills : skills.filter(s => s.category === active)
 
   return (
     <section id="skills" className="py-20 px-5 bg-white/[0.02]">
       <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-12">
+        <div ref={headRef} className={`text-center mb-12 reveal ${headVisible ? 'visible' : ''}`}>
           <p className="text-indigo-400 text-xs font-medium tracking-widest uppercase mb-3">What I Work With</p>
           <h2 className="text-3xl sm:text-4xl font-bold text-white">Skills & Technologies</h2>
         </div>
 
-        <div className="flex flex-wrap justify-center gap-2 mb-8">
+        <div className={`flex flex-wrap justify-center gap-2 mb-8 reveal ${headVisible ? 'visible' : ''}`} style={{ transitionDelay: '0.15s' }}>
           {categories.map(c => (
             <button
               key={c}
               onClick={() => setActive(c)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all hover:scale-105 ${
                 active === c
-                  ? 'bg-indigo-600 text-white'
+                  ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/25'
                   : 'bg-white/5 border border-white/10 text-slate-400 hover:text-white hover:border-indigo-500'
               }`}
             >
@@ -81,9 +85,17 @@ export default function Skills() {
           ))}
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
-          {filtered.map(skill => (
-            <div key={skill.name} className="skill-badge bg-white/5 border border-white/10 rounded-xl p-4 sm:p-5 flex flex-col items-center gap-2 sm:gap-3 cursor-default transition-all duration-300">
+        <div ref={gridRef} className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
+          {filtered.map((skill, i) => (
+            <div
+              key={skill.name}
+              className="skill-badge bg-white/5 border border-white/10 rounded-xl p-4 sm:p-5 flex flex-col items-center gap-2 sm:gap-3 cursor-default"
+              style={{
+                opacity: gridVisible ? 1 : 0,
+                transform: gridVisible ? 'translateY(0) scale(1)' : 'translateY(20px) scale(0.92)',
+                transition: `opacity 0.45s ease ${i * 0.05}s, transform 0.45s cubic-bezier(.22,1,.36,1) ${i * 0.05}s`,
+              }}
+            >
               {skill.icon}
               <span className="text-slate-300 font-medium text-xs sm:text-sm text-center">{skill.name}</span>
               <span className="text-xs text-slate-500 bg-white/5 px-2 py-0.5 rounded-full hidden sm:block">{skill.category}</span>

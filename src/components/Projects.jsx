@@ -1,3 +1,5 @@
+import useReveal from '../hooks/useReveal'
+
 const features = [
   'Browse 16 service categories with real Naira pricing',
   'Book verified taskers with date, time & location',
@@ -16,15 +18,21 @@ const features = [
 const stack = ['React', 'Vite', 'Tailwind CSS', 'Node.js', 'MongoDB', 'Socket.IO', 'Paystack', 'JWT', 'Google OAuth', 'Render']
 
 export default function Projects() {
+  const [headRef, headVisible] = useReveal()
+  const [cardRef, cardVisible] = useReveal(0.08)
+
   return (
     <section id="projects" className="py-20 px-5">
       <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-12">
+        <div ref={headRef} className={`text-center mb-12 reveal ${headVisible ? 'visible' : ''}`}>
           <p className="text-indigo-400 text-xs font-medium tracking-widest uppercase mb-3">What I've Built</p>
           <h2 className="text-3xl sm:text-4xl font-bold text-white">Projects</h2>
         </div>
 
-        <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden card-glow">
+        <div
+          ref={cardRef}
+          className={`bg-white/5 border border-white/10 rounded-2xl overflow-hidden pulse-glow reveal ${cardVisible ? 'visible' : ''}`}
+        >
           <div className="bg-gradient-to-r from-indigo-600/20 via-purple-600/20 to-pink-600/20 border-b border-white/10 p-5 sm:p-8">
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
               <div className="flex-1">
@@ -60,8 +68,16 @@ export default function Projects() {
                 Key Features
               </h4>
               <ul className="space-y-2.5">
-                {features.map(f => (
-                  <li key={f} className="flex items-start gap-2.5 text-slate-400 text-xs sm:text-sm">
+                {features.map((f, i) => (
+                  <li
+                    key={f}
+                    className="flex items-start gap-2.5 text-slate-400 text-xs sm:text-sm"
+                    style={{
+                      opacity: cardVisible ? 1 : 0,
+                      transform: cardVisible ? 'translateX(0)' : 'translateX(-12px)',
+                      transition: `opacity 0.4s ease ${0.1 + i * 0.04}s, transform 0.4s ease ${0.1 + i * 0.04}s`,
+                    }}
+                  >
                     <svg className="w-4 h-4 text-indigo-400 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
@@ -78,8 +94,16 @@ export default function Projects() {
                   Tech Stack
                 </h4>
                 <div className="flex flex-wrap gap-2">
-                  {stack.map(t => (
-                    <span key={t} className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300 text-xs font-medium">
+                  {stack.map((t, i) => (
+                    <span
+                      key={t}
+                      className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300 text-xs font-medium hover:border-indigo-500 hover:text-white transition-all cursor-default"
+                      style={{
+                        opacity: cardVisible ? 1 : 0,
+                        transform: cardVisible ? 'scale(1)' : 'scale(0.85)',
+                        transition: `opacity 0.35s ease ${0.2 + i * 0.04}s, transform 0.35s ease ${0.2 + i * 0.04}s`,
+                      }}
+                    >
                       {t}
                     </span>
                   ))}
@@ -109,7 +133,9 @@ export default function Projects() {
           </div>
         </div>
 
-        <p className="text-center text-slate-500 text-sm mt-8">More projects coming soon...</p>
+        <p className={`text-center text-slate-500 text-sm mt-8 reveal ${headVisible ? 'visible' : ''}`} style={{ transitionDelay: '0.3s' }}>
+          More projects coming soon...
+        </p>
       </div>
     </section>
   )
